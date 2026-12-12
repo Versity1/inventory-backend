@@ -1,0 +1,14 @@
+myenv
+.venv
+.git
+.env
+.secrets
+.postgres
+.tools
+private-media
+*.sqlite3*
+__pycache__
+.pytest_cache
+.ruff_cache
+tests
+docs

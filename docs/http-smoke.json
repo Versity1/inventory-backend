@@ -1,0 +1,16 @@
+{
+  "database": "postgresql",
+  "checks": {
+    "liveness": true,
+    "readiness": true,
+    "session_login": true,
+    "naira_profile": true,
+    "stock_balance": true,
+    "reconciliation": true,
+    "invoice_pdf": true,
+    "queued_export_replay": true,
+    "private_csv": true,
+    "openapi": true
+  },
+  "all_passed": true
+}

@@ -1,0 +1,100 @@
+{
+  "recorded_at": "2026-12-12T15:06:02.681181+01:00",
+  "profile": {
+    "jurisdiction": "Nigeria",
+    "jurisdiction_code": "NG",
+    "currency": "NGN",
+    "currency_places": 2,
+    "timezone": "Africa/Lagos"
+  },
+  "runtime": {
+    "python": "3.15.2",
+    "django": "6.1.4",
+    "django_ninja": "1.8.0",
+    "psycopg": "3.3.10",
+    "sqlite": "3.53.4",
+    "postgresql": "18.7"
+  },
+  "source_tree_sha256": "cf2405923072be7d86606b24c550a593ba8f64e8ac1c6cacefb46e38f2c49960",
+  "checks": {
+    "ruff": "passed",
+    "ruff_format": "passed",
+    "django_system_checks": "passed",
+    "migration_drift": "no changes detected",
+    "postgresql_migrations": "all applied",
+    "sqlite_migrations": "all applied",
+    "pip_dependency_consistency": "passed",
+    "sqlite_suite": {
+      "passed": 54,
+      "skipped_postgresql_only": 8,
+      "failed": 0
+    },
+    "postgresql_suite": {
+      "passed": 62,
+      "skipped": 0,
+      "failed": 0,
+      "seconds": 264.21
+    },
+    "postgresql_runtime_role": {
+      "name": "versity_app",
+      "production_database_integrity_probe": "passed"
+    },
+    "http_smoke": {
+      "database": "postgresql",
+      "checks": {
+        "liveness": true,
+        "readiness": true,
+        "session_login": true,
+        "naira_profile": true,
+        "stock_balance": true,
+        "reconciliation": true,
+        "invoice_pdf": true,
+        "queued_export_replay": true,
+        "private_csv": true,
+        "openapi": true
+      },
+      "all_passed": true
+    },
+    "openapi": {
+      "paths": 155,
+      "operations": 184,
+      "artifact": "docs/openapi.json"
+    },
+    "backup_restore": {
+      "matched": true,
+      "kind": "local logical PostgreSQL dump and fresh-database restore",
+      "tables_compared": 11,
+      "table_row_counts": {
+        "documents_document": 2,
+        "documents_documentline": 2,
+        "accounting_journalentry": 2,
+        "accounting_journalline": 7,
+        "inventory_stockmovement": 2,
+        "inventory_stockmovementline": 2,
+        "inventory_valuationstate": 1,
+        "inventory_inventoryvalueadjustment": 0,
+        "taxation_taxtransaction": 1,
+        "accounting_paymentallocation": 0,
+        "audit_auditevent": 25
+      },
+      "ledger_totals_minor": {
+        "debit": 10783750,
+        "credit": 10783750
+      },
+      "source_database_changed": false,
+      "scratch_database_removed": true
+    }
+  },
+  "not_exercised_end_to_end": [
+    "Docker image and Compose startup (Docker daemon unavailable)",
+    "Redis/Celery broker delivery",
+    "Live ClamAV daemon and signature updates",
+    "SMTP delivery",
+    "S3 IAM/retention/encryption configuration",
+    "AWS KMS signing service",
+    "Production TLS/proxy deployment",
+    "Production load/soak tests and alert delivery",
+    "Production PITR and private-object restore"
+  ],
+  "release_acceptance": "Accountant review and production integration acceptance are required; no government returns were submitted."
+}

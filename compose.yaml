@@ -1,0 +1,74 @@
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: versity
+      POSTGRES_USER: versity_owner
+      POSTGRES_PASSWORD: ${DEV_POSTGRES_PASSWORD:-local-development-only}
+    ports:
+      - "127.0.0.1:5438:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U versity_owner -d versity"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  redis:
+    image: redis:8-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:6388:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 20
+  clamav:
+    image: clamav/clamav:stable
+    ports:
+      - "127.0.0.1:3318:3310"
+    volumes:
+      - clamav_signatures:/var/lib/clamav
+  web:
+    build: .
+    environment: &app_environment
+      DJANGO_SETTINGS_MODULE: config.settings.local
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
+      DATABASE_URL: postgresql://versity_owner:${DEV_POSTGRES_PASSWORD:-local-development-only}@db:5432/versity
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CLAMAV_HOST: clamav
+      CLAMAV_PORT: "3310"
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - private_media:/app/private-media
+  worker:
+    build: .
+    command: ["celery", "-A", "config.celery:app", "worker", "--loglevel=info", "--concurrency=2"]
+    environment: *app_environment
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - private_media:/app/private-media
+  scheduler:
+    build: .
+    command: ["celery", "-A", "config.celery:app", "beat", "--loglevel=info", "--schedule=/tmp/versity-celerybeat"]
+    environment: *app_environment
+    depends_on:
+      redis:
+        condition: service_healthy
+volumes:
+  postgres_data:
+  redis_data:
+  clamav_signatures:
+  private_media:

@@ -1,0 +1,17 @@
+myenv/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage*
+htmlcov/
+.env
+*.sqlite3*
+private-media/
+.secrets/
+*.egg-info/
+dist/
+build/
+.tools/
+.postgres/
