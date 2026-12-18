@@ -10,4 +10,4 @@ COPY --chown=versity:versity manage.py pyproject.toml ./
 RUN mkdir -p /app/private-media /app/staticfiles && chown versity:versity /app/private-media /app/staticfiles
 USER versity
 EXPOSE 8000
-CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3", "--timeout", "60", "--access-logfile", "-"]
+CMD ["sh", "-c", "python manage.py migrate --noinput && exec gunicorn config.wsgi:application --bind 0.0.0.0:${PORT:-8000} --workers 1 --timeout 60 --access-logfile -"]

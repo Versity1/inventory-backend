@@ -6,8 +6,8 @@ from .base import *  # noqa: F403
 
 SECRET_KEY = "django-insecure-99v#4x#a8l93=m+176)3o(f1(k656k952g-o57q+k3!c53q%f6"
 
-if DATABASES["default"]["ENGINE"] != "django.db.backends.postgresql":  # noqa: F405
-    raise ImproperlyConfigured("Production requires PostgreSQL.")
+if DATABASES["default"]["ENGINE"] != "django.db.backends.sqlite3":  # noqa: F405
+    raise ImproperlyConfigured("Production is configured to use SQLite.")
 if not ALLOWED_HOSTS or "*" in ALLOWED_HOSTS:  # noqa: F405
     raise ImproperlyConfigured("Explicit production hosts are required.")
 SESSION_COOKIE_SECURE = True
@@ -35,7 +35,5 @@ MAILERS = {
         },
     }
 }
-if DATABASES["default"]["OPTIONS"].get("sslmode") not in {"require", "verify-ca", "verify-full"}:  # noqa: F405
-    raise ImproperlyConfigured("Production PostgreSQL requires an explicit TLS sslmode.")
 if os.getenv("DJANGO_TRUST_PROXY_HEADERS", "false").lower() == "true":
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

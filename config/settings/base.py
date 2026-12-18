@@ -1,6 +1,6 @@
 import os
 from pathlib import Path
-from urllib.parse import parse_qs, unquote, urlparse
+from urllib.parse import unquote, urlparse
 
 from dotenv import load_dotenv
 
@@ -66,36 +66,17 @@ TEMPLATES = [
     }
 ]
 database_url = urlparse(os.getenv("DATABASE_URL", "sqlite:///db.sqlite3"))
-if database_url.scheme == "sqlite":
-    sqlite_name = unquote(database_url.path.removeprefix("/"))
-    DATABASES = {
-        "default": {
-            "ENGINE": "django.db.backends.sqlite3",
-            "NAME": BASE_DIR / (sqlite_name or "db.sqlite3"),
-            "OPTIONS": {"timeout": 10, "transaction_mode": "IMMEDIATE"},
-            "ATOMIC_REQUESTS": False,
-        }
+if database_url.scheme and database_url.scheme != "sqlite":
+    raise RuntimeError("DATABASE_URL must use sqlite.")
+sqlite_name = unquote(database_url.path.removeprefix("/"))
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.sqlite3",
+        "NAME": os.getenv("SQLITE_PATH") or (BASE_DIR / (sqlite_name or "db.sqlite3")),
+        "OPTIONS": {"timeout": 30, "transaction_mode": "IMMEDIATE"},
+        "ATOMIC_REQUESTS": False,
     }
-elif database_url.scheme in {"postgres", "postgresql"}:
-    database_query = parse_qs(database_url.query)
-    DATABASES = {
-        "default": {
-            "ENGINE": "django.db.backends.postgresql",
-            "NAME": unquote(database_url.path.lstrip("/")),
-            "USER": unquote(database_url.username or ""),
-            "PASSWORD": unquote(database_url.password or ""),
-            "HOST": database_url.hostname or "127.0.0.1",
-            "PORT": database_url.port or 5432,
-            "CONN_MAX_AGE": 60,
-            "ATOMIC_REQUESTS": False,
-            "OPTIONS": {"options": "-c lock_timeout=5000 -c statement_timeout=30000"},
-        }
-    }
-    for option in ["sslmode", "sslrootcert", "sslcert", "sslkey"]:
-        if option in database_query:
-            DATABASES["default"]["OPTIONS"][option] = database_query[option][-1]
-else:
-    raise RuntimeError("DATABASE_URL must use sqlite or postgresql.")
+}
 AUTH_USER_MODEL = "identity.User"
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
