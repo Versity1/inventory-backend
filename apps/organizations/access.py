@@ -69,7 +69,7 @@ def context(request, org_id, permission=None):
 def scoped(model, ctx, object_id, **filters):
     try:
         object_id = UUID(str(object_id))
-    except ValueError, TypeError, AttributeError:
+    except (ValueError, TypeError, AttributeError):
         raise DomainError("not_found", "Resource not found.", 404) from None
     obj = model.objects.filter(organization=ctx.organization, pk=object_id, **filters).first()
     if obj is None:

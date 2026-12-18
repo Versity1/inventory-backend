@@ -238,7 +238,7 @@ def password_confirm(request, data: PasswordConfirmInput):
     hashes = _throttle(request, data.uid)
     try:
         user = User.objects.get(pk=force_str(urlsafe_base64_decode(data.uid)), is_active=True)
-    except ValueError, TypeError, User.DoesNotExist, ValidationError, UnicodeError:
+    except (ValueError, TypeError, User.DoesNotExist, ValidationError, UnicodeError):
         user = None
     if user is None or not default_token_generator.check_token(user, data.token):
         _attempt(hashes)

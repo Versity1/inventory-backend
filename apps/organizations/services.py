@@ -94,7 +94,7 @@ def create_organization(user, data, request_id=""):
         )
     try:
         ZoneInfo(data.timezone)
-    except ZoneInfoNotFoundError, ValueError:
+    except (ZoneInfoNotFoundError, ValueError):
         raise DomainError("invalid_timezone", "Unknown IANA timezone.", 422) from None
     org = Organization.objects.create(
         name=data.name,

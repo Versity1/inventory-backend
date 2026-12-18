@@ -327,7 +327,7 @@ def clamav_scan(content):
         from datetime import UTC, datetime
 
         signature_date = datetime.strptime(raw_date, "%a %b %d %H:%M:%S %Y").replace(tzinfo=UTC)
-    except IndexError, ValueError:
+    except (IndexError, ValueError):
         raise DomainError(
             "scanner_signatures_unknown", "Cannot verify scanner signature freshness.", 503
         ) from None
