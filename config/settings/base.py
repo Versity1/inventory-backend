@@ -9,7 +9,7 @@ load_dotenv(BASE_DIR / ".env")
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "development-only-versity-stock-local-secret")
 DEBUG = False
 ALLOWED_HOSTS = [
-    v for v in os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if v
+    v for v in os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,192.168.93.72").split(",") if v
 ]
 INSTALLED_APPS = [
     "django.contrib.admin",
